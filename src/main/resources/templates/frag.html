@@ -1,0 +1,5 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CampusCore TeamUp</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><nav th:fragment="nav"><b>CampusCore TeamUp</b>
+<th:block th:if="${unread >= 0}"><a href="/requests">Browse</a><a href="/post">Post request</a><a href="/my">My teams</a><a href="/mates">Teammates</a>
+<a href="/notifications">Notifications<span th:if="${unread > 0}" th:text="' (' + ${unread} + ')'"></span></a><a href="/profile">Profile</a><a th:if="${admin}" href="/admin">Admin</a><a href="/logout">Log out</a></th:block></nav></body></html>

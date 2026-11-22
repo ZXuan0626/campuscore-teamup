@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{frag :: head}"></head><body><nav th:replace="~{frag :: nav}"></nav><main><h1>My profile</h1><p th:if="${param.saved}" class="ok">Profile saved.</p><div class="card"><b>My courses</b><p class="muted">Enter the course IDs you are taking now. They differ by year (for example WIX1001, WIX2002). A new course ID you type is saved, so other students can pick it later.</p>
+<p th:if="${param.msg != null and param.msg[0] == 'badcourse'}" class="err">That course ID looks wrong. Use letters then numbers, like WIA2006.</p>
+<div class="row" th:each="c:${myCourseList}"><span th:text="${c}"></span><form class="inline" method="post" action="/profile/course/remove"><input type="hidden" name="course" th:value="${c}"><button class="d">Remove</button></form></div>
+<form method="post" action="/profile/course/add" class="row"><input name="course" list="courseList" maxlength="10" placeholder="e.g. WIA2006" required style="max-width:240px"><datalist id="courseList"><option th:each="c:${courses}" th:value="${c}"></option></datalist><button class="p">Add course</button></form></div>
+<form class="card" method="post" action="/profile">
+<div class="grid"><div><label>Name</label><input name="name" th:value="${me.name}" required></div><div><label>Degree / programme taken</label><input name="degree" maxlength="150" th:value="${me.degree}" placeholder="e.g. Bachelor of Computer Science (Software Engineering)"></div></div>
+
+<label>Skills</label><label class="opt" th:each="k:${skills}"><input type="checkbox" name="skill" th:value="${k.id}" th:checked="${mySkills.contains(k.id)}"> <span th:text="${k.name}"></span></label>
+<label>Free time slots</label><table><tr><th></th><th th:each="p:${parts}" th:text="${p}"></th></tr><tr th:each="d:${days}"><th th:text="${d}"></th>
+<td th:each="p:${parts}"><input type="checkbox" name="slot" th:value="${d + '-' + p}" th:checked="${mySlots.contains(d + '-' + p)}"></td></tr></table><p></p><button class="p">Save profile</button></form></main></body></html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{frag :: head}"></head><body><nav th:replace="~{frag :: nav}"></nav><main>
+<h1>Browse team requests</h1>
+<p th:if="${param.msg != null and param.msg[0] == 'own'}" class="card err">This is your own post, so you cannot apply to it.</p>
+<p th:if="${param.msg != null and param.msg[0] == 'full'}" class="card err">This team is already full.</p>
+<form method="get" action="/requests" class="grid"><div><label>Type</label><select name="type" onchange="document.getElementById('courseBox').hidden=this.value==='Hackathon'"><option value="">All</option><option th:each="t:${types}" th:value="${t}" th:text="${t}" th:selected="${t==fType}"></option></select></div>
+<div id="courseBox" th:hidden="${fType=='Hackathon'}"><label>Course</label><select name="course"><option value="">All</option><option th:each="c:${courses}" th:value="${c}" th:text="${c}" th:selected="${c==fCourse}"></option></select></div>
+<div><label>Skill needed</label><select name="skill"><option value="0">All</option><option th:each="k:${skills}" th:value="${k.id}" th:text="${k.name}" th:selected="${k.id==fSkill}"></option></select></div>
+<div><label>&nbsp;</label><button class="p">Filter</button></div></form>
+<p th:if="${list.empty}" class="card muted">No requests match. Clear a filter or post your own request.</p>
+<div class="card" th:each="q:${list}" th:with="full=${q.approved >= q.need}, mine=${q.poster_id == meId}">
+<div class="row"><b th:text="${q.title}"></b><span class="tag" th:text="${q.type + (q.course_code != null ? ' · ' + q.course_code : '') + (q.occ_no != null ? ' · OCC ' + q.occ_no : '')}"></span></div>
+<p class="muted" th:text="${q.description + ' Posted by ' + (mine ? 'you' : q.poster) + '. ' + q.approved + ' of ' + q.need + ' spots filled.'}"></p>
+<p th:if="${q.skills != null}">Skills: <span th:text="${q.skills}"></span></p>
+<div class="row"><span><span th:if="${mine}" class="tag">Your post</span> <b th:if="${full}" class="err">FULL</b></span>
+<span><form class="inline" th:if="${mine}" method="post" th:action="@{/request/{id}/delete(id=${q.id})}" onsubmit="return confirm('Delete this post?')"><button class="d">Delete</button></form>
+<form class="inline" th:if="${q.my_status == null and !full}" method="post" th:action="@{/apply/{id}(id=${q.id})}"><button class="p">Apply to join</button></form>
+<span th:if="${q.my_status != null}"><span th:text="${q.my_status}"></span> <form class="inline" th:if="${q.my_status=='PENDING'}" method="post" th:action="@{/withdraw/{id}(id=${q.id})}"><button>Withdraw</button></form></span></span></div></div>
+</main></body></html>
