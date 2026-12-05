@@ -11,8 +11,7 @@
 <div class="row"><b th:text="${q.title}"></b><span class="tag" th:text="${q.type + (q.course_code != null ? ' · ' + q.course_code : '') + (q.occ_no != null ? ' · OCC ' + q.occ_no : '')}"></span></div>
 <p class="muted" th:text="${q.description + ' Posted by ' + (mine ? 'you' : q.poster) + '. ' + q.approved + ' of ' + q.need + ' spots filled.'}"></p>
 <p th:if="${q.skills != null}">Skills: <span th:text="${q.skills}"></span></p>
-<div class="row"><span><span th:if="${mine}" class="tag">Your post</span> <b th:if="${full}" class="err">FULL</b></span>
-<span><form class="inline" th:if="${mine}" method="post" th:action="@{/request/{id}/delete(id=${q.id})}" onsubmit="return confirm('Delete this post?')"><button class="d">Delete</button></form>
-<form class="inline" th:if="${q.my_status == null and !full}" method="post" th:action="@{/apply/{id}(id=${q.id})}"><button class="p">Apply to join</button></form>
+<div class="row"><span><span th:if="${mine}" class="tag">Your post</span><span th:if="${q.occ_match > 0}" class="tag">Matches your OCC</span><b th:if="${q.approved >= q.need}" class="status full">FULL</b><b th:unless="${q.approved >= q.need}" class="status open" th:text="${'OPEN · ' + (q.need - q.approved) + (q.need - q.approved == 1 ? ' spot left' : ' spots left')}"></b></span>
+<span><form class="inline" th:if="${!mine and q.my_status == null and !full}" method="post" th:action="@{/apply/{id}(id=${q.id})}"><button class="p">Apply to join</button></form>
 <span th:if="${q.my_status != null}"><span th:text="${q.my_status}"></span> <form class="inline" th:if="${q.my_status=='PENDING'}" method="post" th:action="@{/withdraw/{id}(id=${q.id})}"><button>Withdraw</button></form></span></span></div></div>
 </main></body></html>

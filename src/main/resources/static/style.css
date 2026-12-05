@@ -17,31 +17,37 @@
   --space:1rem;                              /* standard spacing */
   --width:900px;                             /* page content width */
 }
+
 /* ===== BASE ===== */
 body{margin:0;font:var(--size)/1.5 var(--font);background:var(--bg);color:var(--ink)}
 main{max-width:var(--width);margin:0 auto;padding:1.2rem}
 h1{font-size:1.8rem;margin:.4rem 0}
+
 /* ===== NAVIGATION ===== */
 nav{display:flex;flex-wrap:wrap;gap:.3rem 1rem;padding:.8rem 1.2rem;border-bottom:2px solid var(--ink);align-items:center}
 nav b{margin-right:auto;font-size:1.2rem}
 nav a{color:var(--ink);text-decoration:none}
 nav a:hover{text-decoration:underline}
+
 /* ===== CARDS AND LAYOUT ===== */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--space);margin:.7rem 0}
 .row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
 .auth{max-width:420px;margin:2rem auto}
+
 /* ===== FORMS ===== */
 label{display:block;font-weight:600;margin:.8rem 0 .25rem}
 input,select,textarea{font:inherit;width:100%;padding:.5rem;border:1px solid var(--line);border-radius:var(--radius-sm);box-sizing:border-box;background:var(--card);color:var(--ink)}
 input[type=checkbox]{width:auto}
 .opt{display:inline-block;font-weight:400;margin-right:1rem}
-form.inline{display:inline}
+form.inline{display:inline-block;margin:.2rem .3rem}
+
 /* ===== BUTTONS ===== */
 button{font:inherit;padding:.4rem .9rem;border-radius:var(--radius-sm);border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
 button.p{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}   /* primary */
 button.d{border-color:var(--danger);color:var(--danger)}                              /* delete / reject */
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
 /* ===== SMALL ELEMENTS ===== */
 .tag{background:var(--tag-bg);border-radius:4px;padding:0 .5rem;font-size:.85rem}
 .muted{color:var(--muted)}
@@ -49,3 +55,8 @@ button.d{border-color:var(--danger);color:var(--danger)}                        
 .ok{color:var(--ok)}
 .score{font-size:1.4rem;font-weight:800;color:var(--brand)}
 [hidden]{display:none!important}
+
+/* Open / Full label on team request */
+.status{border-radius:4px; padding: 0 .5rem; font-size: .85rem; font-weight: 700;color:#fff}
+.status.open{background:var(--ok)}
+.status.full{background:var(--danger)}

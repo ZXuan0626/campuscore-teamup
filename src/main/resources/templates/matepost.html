@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{frag :: head}"></head><body><nav th:replace="~{frag :: nav}"></nav><main>
+<h1 th:text="${post.title}"></h1><p><a href="/mates">← Back to my posts</a></p>
+<p class="muted">Score = 3 for the same course, 2 more for the same OCC, 2 for each skill this post needs that the student has, 1 for each free slot shared with you.</p>
+<p th:if="${list.empty}" class="card muted">No other students found.</p>
+<div class="card row" th:each="p:${list}"><div><b th:text="${p.name}"></b> <span class="muted" th:text="${p.degree}"></span> <span th:if="${p.applied}" class="tag">Applied</span><br><span class="muted" th:text="${p.why}"></span></div><span class="score" th:text="${p.score}"></span></div>
+</main></body></html>

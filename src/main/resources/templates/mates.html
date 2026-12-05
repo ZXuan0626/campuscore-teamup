@@ -1,3 +1,5 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{frag :: head}"></head><body><nav th:replace="~{frag :: nav}"></nav><main><h1>Recommended teammates</h1><p class="muted">Score = 3 for a shared course, 2 for each skill you lack, 1 for each shared free slot.</p>
-<p th:if="${list.empty}" class="card muted">No other students have registered yet.</p>
-<div class="card row" th:each="p:${list}"><div><b th:text="${p.name}"></b> <span class="muted" th:text="${p.degree}"></span><br><span class="muted" th:text="${p.why}"></span></div><span class="score" th:text="${p.score}"></span></div></main></body></html>
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{frag :: head}"></head><body><nav th:replace="~{frag :: nav}"></nav><main>
+<h1>Recommended teammates</h1><p class="muted">Choose one of your posts to see which students fit it best.</p>
+<p th:if="${posts.empty}" class="card muted">You have not posted a request yet. Post one to get recommendations.</p>
+<a class="card row" th:each="p:${posts}" th:href="@{/mates/{id}(id=${p.id})}" style="text-decoration:none;color:inherit"><span><b th:text="${p.title}"></b><br><span class="muted" th:text="${p.type + (p.course_code != null ? ' · ' + p.course_code : '') + (p.occ_no != null ? ' · OCC ' + p.occ_no : '')}"></span></span><span class="muted" th:text="${p.approved + ' of ' + p.need + ' filled'}"></span></a>
+</main></body></html>

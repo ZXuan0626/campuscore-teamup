@@ -1,12 +1,16 @@
 <!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{frag :: head}"></head><body><nav th:replace="~{frag :: nav}"></nav><main>
-<h1>Post a team request</h1><p th:if="${param.msg != null and param.msg[0] == 'badcourse'}" class="card err">That course ID looks wrong. Use letters then numbers, like WIA2006.</p><form class="card" method="post" action="/post"><label for="t">Title</label><input id="t" name="title" required>
+<h1>Post a team request</h1><p th:if="${param.msg != null and param.msg[0] == 'badcourse'}" class="card err">That course ID looks wrong. Use letters then numbers, like WIA2006.</p>
+<p th:if="${param.msg != null and param.msg[0] == 'badlink'}" class="card err">The link must start with https://chat.whatsapp.com/ or https://t.me/</p>
+<form class="card" method="post" action="/post"><label for="t">Title</label><input id="t" name="title" required>
 <div class="grid"><div><label>Type</label><select name="type" id="type" onchange="toggle()"><option>Course</option><option>Hackathon</option></select></div>
 <div id="courseBox"><label>Course ID</label><input name="course" list="courseList" maxlength="10" placeholder="e.g. WIX2002" required><datalist id="courseList"><option th:each="c:${courses}" th:value="${c}"></option></datalist></div>
-<div id="occBox"><label>Occurrence (OCC) you are looking for</label><input name="occ" type="number" min="1" max="20" value="1"></div>
+<div id="occBox"><label>Occurrence (OCC) you are looking for</label><input name="occ" type="number" min="1" max="99" value="1"></div>
 <div><label>Members needed</label><input name="need" type="number" min="1" max="6" value="2"></div></div>
 <div id="textBox"><label for="st">Skills needed (write your own)</label><input id="st" name="skillsText" maxlength="255" placeholder="e.g. Java, report writing, good at slides"></div>
 <div id="skillBox" hidden><label>Skills needed</label><label class="opt" th:each="k:${skills}"><input type="checkbox" name="skill" th:value="${k.id}"> <span th:text="${k.name}"></span></label></div>
-<label>Description</label><textarea name="description" rows="3"></textarea><p></p><button class="p">Post request</button></form>
+<label>Description</label><textarea name="description" rows="3"></textarea>
+<label>Group chat link (optional, WhatsApp or Telegram)</label><input name="contactLink" maxlength="255" placeholder="https://chat.whatsapp.com/... or https://t.me/...">
+<p></p><button class="p">Post request</button></form>
 <script>
 function toggle(){var h=document.getElementById('type').value==='Hackathon';
 document.getElementById('courseBox').hidden=h;document.querySelector('[name=course]').required=!h;document.getElementById('occBox').hidden=h;document.getElementById('skillBox').hidden=!h;document.getElementById('textBox').hidden=h;}
