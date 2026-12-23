@@ -7,6 +7,10 @@ Spring Boot 3 + Thymeleaf + MySQL (plain JDBC, so tables match the ERD exactly).
 3. In this folder run: `mvn spring-boot:run`.
 4. Open http://localhost:8080 and register. The database `teamup`, its tables, courses and skills are created automatically from `schema.sql`.
 
+## Sample data for the demo
+Start the application once, then run `demo-data.sql` in MySQL (MySQL Workbench: File > Open SQL Script > lightning button, or `mysql -u root -p < demo-data.sql`). Use it only on a new, empty database.
+Accounts: aina@demo.test, daniel@demo.test, syafiqah@demo.test, kumar@demo.test, chloe@demo.test and admin@teamup.local. Password for all: demo1234.
+
 ## Run in VS Code
 1. Install the JDK 21 (17 or newer also works), Maven, and in VS Code the "Extension Pack for Java" and "Spring Boot Extension Pack".
 2. File > Open Folder, choose this folder. Wait for Java to finish loading the Maven project.
@@ -21,4 +25,4 @@ Register with the email in `teamup.admin-email` (default `admin@teamup.local`) t
 - `TeamUpApplication.java`: all controllers (login, profile, requests, applications, recommendation, notifications). Split into controller/service/dao packages when you refactor.
 - `templates/`: Thymeleaf pages. `static/style.css`: styling.
 
-Not yet included: email verification, CSRF protection, input length limits.
+Not yet included: email verification, CSRF protection.

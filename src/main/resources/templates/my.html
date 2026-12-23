@@ -4,6 +4,7 @@
 <p th:if="${param.msg != null and param.msg[0] == 'deleted'}" class="card ok">Post deleted.</p>
 <p th:if="${param.msg != null and param.msg[0] == 'badlink'}" class="card err">The link must start with https://chat.whatsapp.com/ or https://t.me/</p>
 <p th:if="${param.msg != null and param.msg[0] == 'linksaved'}" class="card ok">Group link saved.</p>
+<p th:if="${param.msg != null and param.msg[0] == 'notowner'}" class="card err">You can only delete your own posts.</p>
 <h2>Requests I posted</h2><p th:if="${mine.empty}" class="card muted">You have not posted a request yet.</p>
 <div class="card" th:each="q:${mine}"><div class="row"><b th:text="${q.title}"></b><span><span class="tag" th:text="${q.type}"></span> <b th:if="${q.approved >= q.need}" class="status full">FULL</b><b th:unless="${q.approved >= q.need}" class="status open">OPEN</b> <span class="muted" th:text="${q.approved + ' of ' + q.need + ' filled'}"></span> <form class="inline" method="post" th:action="@{/request/{id}/delete(id=${q.id})}" onsubmit="return confirm('Delete this post?')"><button class="d">Delete</button></form></span></div>
 <form method="post" th:action="@{/request/{id}/link(id=${q.id})}" class="row"><input name="link" maxlength="255" th:value="${q.contact_link}" placeholder="Group link: https://chat.whatsapp.com/... or https://t.me/..." style="max-width:420px"><button class="p">Save link</button></form>

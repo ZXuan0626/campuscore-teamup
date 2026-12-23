@@ -60,3 +60,12 @@ button.d{border-color:var(--danger);color:var(--danger)}                        
 .status{border-radius:4px; padding: 0 .5rem; font-size: .85rem; font-weight: 700;color:#fff}
 .status.open{background:var(--ok)}
 .status.full{background:var(--danger)}
+
+/* ===== SPACING AND PHONE LAYOUT ===== */
+.tag,.status{display:inline-block;margin-right:.35rem}
+.card form+form.row{margin-top:.6rem}
+@media(max-width:600px){
+  nav b{width:100%}
+  nav a{padding:.3rem 0}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+}

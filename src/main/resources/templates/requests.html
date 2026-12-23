@@ -2,6 +2,9 @@
 <h1>Browse team requests</h1>
 <p th:if="${param.msg != null and param.msg[0] == 'own'}" class="card err">This is your own post, so you cannot apply to it.</p>
 <p th:if="${param.msg != null and param.msg[0] == 'full'}" class="card err">This team is already full.</p>
+<p th:if="${param.msg != null and param.msg[0] == 'closed'}" class="card err">This request is no longer open, so you cannot apply.</p>
+<p th:if="${param.msg != null and param.msg[0] == 'applied'}" class="card err">You have already applied to this request.</p>
+<p th:if="${param.msg != null and param.msg[0] == 'sent'}" class="card ok">Application sent. The poster has been notified.</p>
 <form method="get" action="/requests" class="grid"><div><label>Type</label><select name="type" onchange="document.getElementById('courseBox').hidden=this.value==='Hackathon'"><option value="">All</option><option th:each="t:${types}" th:value="${t}" th:text="${t}" th:selected="${t==fType}"></option></select></div>
 <div id="courseBox" th:hidden="${fType=='Hackathon'}"><label>Course</label><select name="course"><option value="">All</option><option th:each="c:${courses}" th:value="${c}" th:text="${c}" th:selected="${c==fCourse}"></option></select></div>
 <div><label>Skill needed</label><select name="skill"><option value="0">All</option><option th:each="k:${skills}" th:value="${k.id}" th:text="${k.name}" th:selected="${k.id==fSkill}"></option></select></div>

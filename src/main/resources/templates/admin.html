@@ -1,7 +1,11 @@
 <!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{frag :: head}"></head><body><nav th:replace="~{frag :: nav}"></nav><main>
-<h1>Administrator</h1><h2>Team requests</h2><p th:if="${reqs.empty}" class="card muted">No requests.</p>
+<h1>Administrator</h1>
+<p th:if="${param.msg != null and param.msg[0] == 'postremoved'}" class="card ok">The post was removed.</p>
+<p th:if="${param.msg != null and param.msg[0] == 'userremoved'}" class="card ok">The user was removed.</p>
+<p th:if="${param.msg != null and param.msg[0] == 'refused'}" class="card err">This account cannot be removed.</p>
+<h2>Team requests</h2><p th:if="${reqs.empty}" class="card muted">No requests.</p>
 <div class="card row" th:each="r:${reqs}"><span><b th:text="${r.title}"></b> <span class="muted" th:text="${r.type + ' by ' + r.poster}"></span></span>
-<form method="post" th:action="@{/admin/request/{id}/delete(id=${r.id})}"><button class="d">Remove post</button></form></div>
+<form method="post" th:action="@{/admin/request/{id}/delete(id=${r.id})}" onsubmit="return confirm('Remove this post?')"><button class="d">Remove post</button></form></div>
 <h2>Users</h2><div class="card row" th:each="u:${users}"><span><b th:text="${u.name}"></b> <span class="muted" th:text="${u.email + ' (' + u.role + ')'}"></span></span>
-<form th:if="${u.role != 'ADMIN'}" method="post" th:action="@{/admin/user/{id}/delete(id=${u.id})}"><button class="d">Remove user</button></form></div>
+<form th:if="${u.role != 'ADMIN'}" method="post" th:action="@{/admin/user/{id}/delete(id=${u.id})}" onsubmit="return confirm('Remove this user and all their posts?')"><button class="d">Remove user</button></form></div>
 </main></body></html>

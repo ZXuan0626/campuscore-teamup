@@ -51,7 +51,12 @@ public class TeamUpApplication {
         Integer u = uid(s);
         return u == null ? -1 : db.queryForObject("SELECT COUNT(*) FROM notification WHERE user_id=? AND is_read=0", Integer.class, u);
     }
-    Integer uid(HttpSession s) { return (Integer) s.getAttribute("uid"); }
+    // a user removed by the administrator is logged out on the next click
+    Integer uid(HttpSession s) {
+        Integer u = (Integer) s.getAttribute("uid");
+        if (u != null && db.queryForObject("SELECT COUNT(*) FROM users WHERE id=?", Integer.class, u) == 0) { s.removeAttribute("uid"); return null; }
+        return u;
+    }
     void notifyUser(int user, String msg) { db.update("INSERT INTO notification(user_id,message) VALUES(?,?)", user, msg); }
     Set<String> set(String sql, int id) { return new HashSet<>(db.queryForList(sql, String.class, id)); }
     static final String SQL_COURSES = "SELECT course_code FROM user_course WHERE user_id=?";
@@ -71,7 +76,7 @@ public class TeamUpApplication {
     }
 
     // ---------- account ----------
-    @GetMapping("/") String home(HttpSession s) { return uid(s) == null ? "redirect:/login" : "redirect:/requests"; }
+    @GetMapping("/") String home(HttpSession s) { return uid(s) == null ? "redirect:/login" : isAdmin(s) ? "redirect:/admin" : "redirect:/requests"; }
     @GetMapping("/login") String loginForm() { return "login"; }
     @PostMapping("/login")
     String login(@RequestParam String email, @RequestParam String password, HttpSession s, Model m) {
@@ -79,19 +84,20 @@ public class TeamUpApplication {
         if (r.isEmpty() || !enc.matches(password, (String) r.get(0).get("password_hash"))) {
             m.addAttribute("error", "Wrong email or password."); return "login";
         }
-        s.setAttribute("uid", r.get(0).get("id")); return "redirect:/requests";
+        s.setAttribute("uid", r.get(0).get("id")); return isAdmin(s) ? "redirect:/admin" : "redirect:/requests";
     }
     @GetMapping("/register") String registerForm() { return "register"; }
     @PostMapping("/register")
     String register(@RequestParam String name, @RequestParam String email, @RequestParam String password, HttpSession s, Model m) {
         email = email.trim().toLowerCase();
+        if (name.trim().isEmpty() || name.trim().length() > 100 || email.length() > 120) { m.addAttribute("error", "Enter your name (up to 100 characters) and a valid email."); return "register"; }
         if (password.length() < 6) { m.addAttribute("error", "Password must be at least 6 characters."); return "register"; }
         if (db.queryForObject("SELECT COUNT(*) FROM users WHERE email=?", Integer.class, email) > 0) {
             m.addAttribute("error", "This email is already registered."); return "register";
         }
         db.update("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)", name.trim(), email, enc.encode(password), email.equals(adminEmail.toLowerCase()) ? "ADMIN" : "STUDENT");
         s.setAttribute("uid", db.queryForObject("SELECT id FROM users WHERE email=?", Integer.class, email));
-        return "redirect:/profile";
+        return "redirect:/profile?msg=created";
     }
     @GetMapping("/logout") String logout(HttpSession s) { s.invalidate(); return "redirect:/login"; }
 
@@ -114,6 +120,7 @@ public class TeamUpApplication {
     String saveProfile(@RequestParam String name, @RequestParam(defaultValue = "") String degree,
                        @RequestParam(required = false) List<Integer> skill, @RequestParam(required = false) List<String> slot, HttpSession s) {
         Integer u = uid(s); if (u == null) return "redirect:/login";
+        if (name.trim().isEmpty() || name.trim().length() > 100 || degree.trim().length() > 150) return "redirect:/profile?msg=badname";
         db.update("UPDATE users SET name=?,degree=? WHERE id=?", name.trim(), degree.trim(), u);
         db.update("DELETE FROM user_skill WHERE user_id=?", u);
         db.update("DELETE FROM availability WHERE user_id=?", u);
@@ -182,6 +189,9 @@ public class TeamUpApplication {
                 @RequestParam(defaultValue = "") String skillsText, @RequestParam(defaultValue = "") String contactLink,
                 @RequestParam(defaultValue = "0") int occ, HttpSession s) {
         Integer u = uid(s); if (u == null) return "redirect:/login";
+        // the server repeats the checks of the form, so an invalid post is never saved
+        if (title.trim().isEmpty() || title.trim().length() > 150 || need < 1 || need > 6 || skillsText.trim().length() > 255
+            || !(type.equals("Course") || type.equals("Hackathon"))) return "redirect:/post?msg=badform";
         String cc = null;
         if (type.equals("Course")) {
             cc = cleanCourse(course);
@@ -213,22 +223,24 @@ public class TeamUpApplication {
     String apply(@PathVariable int id, HttpSession s) {
         Integer u = uid(s); if (u == null) return "redirect:/login";
         List<Map<String, Object>> r = db.queryForList("SELECT poster_id,title,need,(SELECT COUNT(*) FROM application a WHERE a.request_id=team_request.id AND a.status='APPROVED') approved FROM team_request WHERE id=? AND status='OPEN'", id);
-        if (r.isEmpty()) return "redirect:/requests";
+        if (r.isEmpty()) return "redirect:/requests?msg=closed";
         Map<String, Object> q = r.get(0);
         if (((Number) q.get("poster_id")).intValue() == u) return "redirect:/requests?msg=own";
         if (((Number) q.get("approved")).intValue() >= ((Number) q.get("need")).intValue()) return "redirect:/requests?msg=full";
         if (db.update("INSERT IGNORE INTO application(request_id,applicant_id) VALUES(?,?)", id, u) > 0) {
             String me = db.queryForObject("SELECT name FROM users WHERE id=?", String.class, u);
             notifyUser(((Number) q.get("poster_id")).intValue(), me + " applied to \"" + q.get("title") + "\".");
+            return "redirect:/requests?msg=sent";
         }
-        return "redirect:/requests";
+        return "redirect:/requests?msg=applied";
     }
     // the owner can delete their own post; applicants are notified
     @PostMapping("/request/{id}/delete")
     String deleteOwn(@PathVariable int id, HttpSession s) {
         Integer u = uid(s); if (u == null) return "redirect:/login";
         List<Map<String, Object>> r = db.queryForList("SELECT title FROM team_request WHERE id=? AND poster_id=?", id, u);
-        if (!r.isEmpty()) {
+        if (r.isEmpty()) return "redirect:/my?msg=notowner";
+        else {
             for (Integer a : db.queryForList("SELECT applicant_id FROM application WHERE request_id=?", Integer.class, id))
                 notifyUser(a, "The request \"" + r.get(0).get("title") + "\" was deleted by its owner.");
             db.update("DELETE FROM team_request WHERE id=? AND poster_id=?", id, u);
@@ -326,7 +338,7 @@ public class TeamUpApplication {
         List<Integer> approved = db.queryForList("SELECT applicant_id FROM application WHERE request_id=? AND status='APPROVED'", Integer.class, id);
         List<Integer> pending = db.queryForList("SELECT applicant_id FROM application WHERE request_id=? AND status='PENDING'", Integer.class, id);
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Map<String, Object> o : db.queryForList("SELECT id,name,degree FROM users WHERE id<>?", u)) {
+        for (Map<String, Object> o : db.queryForList("SELECT id,name,degree FROM users WHERE id<>? AND role<>'ADMIN'", u)) {
             int pid = (Integer) o.get("id"), score = 0;
             if (approved.contains(pid)) continue;   // already in the team
             List<String> why = new ArrayList<>();
@@ -351,7 +363,7 @@ public class TeamUpApplication {
     @GetMapping("/notifications")
     String notifications(HttpSession s, Model m) {
         Integer u = uid(s); if (u == null) return "redirect:/login";
-        m.addAttribute("list", db.queryForList("SELECT message,is_read FROM notification WHERE user_id=? ORDER BY id DESC", u));
+        m.addAttribute("list", db.queryForList("SELECT message,is_read,DATE_FORMAT(created_at,'%d %b %Y, %H:%i') sent FROM notification WHERE user_id=? ORDER BY id DESC", u));
         db.update("UPDATE notification SET is_read=1 WHERE user_id=?", u);
         return "notifications";
     }
@@ -366,13 +378,13 @@ public class TeamUpApplication {
     }
     @PostMapping("/admin/request/{id}/delete")
     String deleteRequest(@PathVariable int id, HttpSession s) {
-        if (isAdmin(s)) db.update("DELETE FROM team_request WHERE id=?", id);
-        return "redirect:/admin";
+        if (!isAdmin(s)) return "redirect:/login";
+        return db.update("DELETE FROM team_request WHERE id=?", id) > 0 ? "redirect:/admin?msg=postremoved" : "redirect:/admin";
     }
     @PostMapping("/admin/user/{id}/delete")
     String deleteUser(@PathVariable int id, HttpSession s) {
         // an administrator cannot delete their own account
-        if (isAdmin(s) && id != uid(s)) db.update("DELETE FROM users WHERE id=? AND role<>'ADMIN'", id);
-        return "redirect:/admin";
+        if (!isAdmin(s)) return "redirect:/login";
+        return db.update("DELETE FROM users WHERE id=? AND role<>'ADMIN'", id) > 0 ? "redirect:/admin?msg=userremoved" : "redirect:/admin?msg=refused";
     }
 }

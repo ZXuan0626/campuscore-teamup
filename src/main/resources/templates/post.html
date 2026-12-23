@@ -1,7 +1,8 @@
 <!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{frag :: head}"></head><body><nav th:replace="~{frag :: nav}"></nav><main>
-<h1>Post a team request</h1><p th:if="${param.msg != null and param.msg[0] == 'badcourse'}" class="card err">That course ID looks wrong. Use letters then numbers, like WIA2006.</p>
+<h1>Post a team request</h1><p th:if="${param.msg != null and param.msg[0] == 'badform'}" class="card err">Enter a title (up to 150 characters) and 1 to 6 members needed.</p>
+<p th:if="${param.msg != null and param.msg[0] == 'badcourse'}" class="card err">That course ID looks wrong. Use letters then numbers, like WIA2006.</p>
 <p th:if="${param.msg != null and param.msg[0] == 'badlink'}" class="card err">The link must start with https://chat.whatsapp.com/ or https://t.me/</p>
-<form class="card" method="post" action="/post"><label for="t">Title</label><input id="t" name="title" required>
+<form class="card" method="post" action="/post"><label for="t">Title</label><input id="t" name="title" maxlength="150" required>
 <div class="grid"><div><label>Type</label><select name="type" id="type" onchange="toggle()"><option>Course</option><option>Hackathon</option></select></div>
 <div id="courseBox"><label>Course ID</label><input name="course" list="courseList" maxlength="10" placeholder="e.g. WIX2002" required><datalist id="courseList"><option th:each="c:${courses}" th:value="${c}"></option></datalist></div>
 <div id="occBox"><label>Occurrence (OCC) you are looking for</label><input name="occ" type="number" min="1" max="99" value="1"></div>
