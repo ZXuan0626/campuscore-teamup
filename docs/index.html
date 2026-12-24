@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>CampusCore TeamUp</title>
+<meta name="claude:search" content="CampusCore TeamUp, a clickable web prototype where FCSIT students find teammates for course assignments and hackathons. Log in with a sample account, edit a profile, post and browse team requests, apply, approve or reject, see ranked teammate suggestions, read notifications, or remove posts as administrator. Green and cream card layout.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* ===== DESIGN TOKENS: designers can restyle the whole site by changing these values ===== */
+:root{
+  --font:system-ui,"Segoe UI",sans-serif;   /* typeface */
+  --size:16px;                               /* base text size */
+  --bg:#f2f4ef;                              /* page background */
+  --card:#ffffff;                            /* card and input background */
+  --ink:#17262b;                             /* main text colour */
+  --muted:#5d6f73;                           /* secondary text */
+  --line:#d5dcd6;                            /* borders */
+  --brand:#0f6e66;                           /* main button / highlight colour */
+  --brand-ink:#ffffff;                       /* text on brand colour */
+  --tag-bg:#f6e6a8;                          /* small label background */
+  --danger:#b3411a;                          /* delete / errors / FULL */
+  --ok:#1f7a45;                              /* success text */
+  --radius:10px;                             /* card corner roundness */
+  --radius-sm:8px;                           /* button and input corners */
+  --space:1rem;                              /* standard spacing */
+  --width:900px;                             /* page content width */
+}
+
+/* ===== BASE ===== */
+body{margin:0;font:var(--size)/1.5 var(--font);background:var(--bg);color:var(--ink)}
+main{max-width:var(--width);margin:0 auto;padding:1.2rem}
+h1{font-size:1.8rem;margin:.4rem 0}
+
+/* ===== NAVIGATION ===== */
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1rem;padding:.8rem 1.2rem;border-bottom:2px solid var(--ink);align-items:center}
+nav b{margin-right:auto;font-size:1.2rem}
+nav a{color:var(--ink);text-decoration:none}
+nav a:hover{text-decoration:underline}
+
+/* ===== CARDS AND LAYOUT ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:var(--space);margin:.7rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+.auth{max-width:420px;margin:2rem auto}
+
+/* ===== FORMS ===== */
+label{display:block;font-weight:600;margin:.8rem 0 .25rem}
+input,select,textarea{font:inherit;width:100%;padding:.5rem;border:1px solid var(--line);border-radius:var(--radius-sm);box-sizing:border-box;background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:auto}
+.opt{display:inline-block;font-weight:400;margin-right:1rem}
+form.inline{display:inline-block;margin:.2rem .3rem}
+
+/* ===== BUTTONS ===== */
+button{font:inherit;padding:.4rem .9rem;border-radius:var(--radius-sm);border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}   /* primary */
+button.d{border-color:var(--danger);color:var(--danger)}                              /* delete / reject */
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
+/* ===== SMALL ELEMENTS ===== */
+.tag{background:var(--tag-bg);border-radius:4px;padding:0 .5rem;font-size:.85rem}
+.muted{color:var(--muted)}
+.err{color:var(--danger)}
+.ok{color:var(--ok)}
+.score{font-size:1.4rem;font-weight:800;color:var(--brand)}
+[hidden]{display:none!important}
+
+/* Open / Full label on team request */
+.status{border-radius:4px; padding: 0 .5rem; font-size: .85rem; font-weight: 700;color:#fff}
+.status.open{background:var(--ok)}
+.status.full{background:var(--danger)}
+
+/* ===== SPACING AND PHONE LAYOUT ===== */
+.tag,.status{display:inline-block;margin-right:.35rem}
+.card form+form.row{margin-top:.6rem}
+@media(max-width:600px){
+  nav b{width:100%}
+  nav a{padding:.3rem 0}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+}
+
+/* ===== CLEARER SPACING BETWEEN BUTTONS, FIELDS AND ROWS ===== */
+.row{gap:.75rem 1rem}
+.card>.row+.row,.card>p+form.row,.card>form+form.row,.card>button+form.row{margin-top:.9rem}
+.card>.row+div.row{border-top:1px solid var(--line);padding-top:.9rem}
+.card>.row+button,.card>.row+form:not(.row){margin-top:.9rem}
+.row>span:last-child:not(:first-child){display:inline-flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.row>span:last-child>.tag,.row>span:last-child>.status{margin:0}
+.row>.tag:last-child{margin-right:0}
+form.row{justify-content:flex-start}
+form.inline{margin:0}
+.tag,.status{margin:.25rem .35rem .25rem 0}
+.opt{margin:.35rem 1.2rem .35rem 0}
+.auth form a{display:inline-block;margin:.4rem .6rem;white-space:nowrap}
+th,td{padding:.35rem .7rem;text-align:center}
+th:first-child{text-align:left;padding-left:0}
+b,p,span{overflow-wrap:anywhere}
+.row>*{min-width:0}
+.row>button,.row .tag,.status{white-space:nowrap}
+
+*{box-sizing:border-box}
+main{max-width:calc(var(--width) + 2.4rem)}
+:root{color-scheme:light}
+body{overflow-x:clip}
+#demo{background:var(--ink);color:#fff;padding:.5rem 1.2rem;display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;font-size:.875rem}
+#demo button{background:transparent;color:#fff;border-color:#8fa3a8;padding:.3rem .7rem;min-height:36px}
+#demo button[aria-pressed=true]{background:#fff;color:var(--ink)}
+nav a,main a{cursor:pointer}
+nav a[aria-current]{text-decoration:underline;text-underline-offset:4px;font-weight:600}
+dialog{border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;max-width:340px;color:var(--ink);background:var(--card)}
+dialog::backdrop{background:rgba(23,38,43,.5)}
+</style></head><body>
+<div id="demo"></div><nav id="nav"></nav><main id="main"></main>
+<dialog id="dlg"><p id="dlgt"></p><div class="row"><button id="no">Cancel</button><button id="yes" class="d">Confirm</button></div></dialog>
+<script>
+{
+// Browser version of the CampusCore TeamUp prototype. Same pages and rules as the Java project; data stays in this browser.
+const KEY='teamup-demo-1',DAYS=['Mon','Tue','Wed','Thu','Fri'],PARTS=['AM','PM','Eve'];
+const SK=['Database','Java','Python','Testing','UI/UX','Web','Writing'];
+const SE='Bachelor of Computer Science (Software Engineering)',AI='Bachelor of Computer Science (Artificial Intelligence)';
+const seed=()=>{const t=Date.now()-36e5,U=(id,name,email,degree,skills,slots,courses,role='STUDENT')=>({id,name,email,pw:'demo1234',degree,skills,slots,courses,role});return{
+ users:[U(1,'Aina Rahman','aina@demo.test',SE,['Java','Database','Writing'],['Mon-PM','Tue-AM','Wed-Eve','Thu-PM','Fri-AM'],{WIA2006:5,WIA2002:2,WIX2002:11}),
+  U(2,'Daniel Wong','daniel@demo.test',AI,['Python','Database','Web'],['Mon-PM','Wed-Eve','Thu-PM','Fri-PM'],{WIA2006:5,WIX2002:11}),
+  U(3,'Nur Syafiqah','syafiqah@demo.test',SE,['UI/UX','Web','Writing'],['Tue-AM','Wed-Eve','Fri-AM'],{WIA2006:5,WIA2002:1}),
+  U(4,'Kumar Raj','kumar@demo.test',SE,['Java','Testing'],['Mon-AM','Thu-PM','Fri-PM'],{WIA2006:10,WIA2002:2}),
+  U(5,'Chloe Lim','chloe@demo.test',AI,['Python','Testing'],['Tue-PM','Fri-Eve'],{WIA2001:3}),
+  U(6,'TeamUp Administrator','admin@teamup.local','',[],[],{},'ADMIN')],
+ courses:['WIA1002','WIA2001','WIA2002','WIA2006','WIX1002','WIX2002'],
+ reqs:[{id:1,poster:2,title:'Project Management group, 1 more member',type:'Course',course:'WIX2002',occ:11,need:1,skills:'Report writing, slides',description:'We have 4 members and meet on Wednesday evenings.',link:''},
+  {id:2,poster:3,title:'Campus Hack 2027: need two developers',type:'Hackathon',course:'',occ:0,need:2,skills:'Java, Python',description:'Theme is student life. We have an idea and a UI designer.',link:''},
+  {id:3,poster:4,title:'Software Modelling team, OCC 2',type:'Course',course:'WIA2002',occ:2,need:2,skills:'UML, Java',description:'Looking for people who can meet on Thursday afternoon.',link:''},
+  {id:4,poster:1,title:'SAMD project: web prototype team',type:'Course',course:'WIA2006',occ:5,need:2,skills:'Database, Web, UI/UX',description:'We need two members for the database design and the web pages.',link:'https://chat.whatsapp.com/DemoLinkOnly'}],
+ apps:[{id:1,req:4,by:3,status:'PENDING'},{id:2,req:4,by:2,status:'PENDING'},{id:3,req:1,by:4,status:'APPROVED'},{id:4,req:3,by:1,status:'APPROVED'},{id:5,req:2,by:1,status:'PENDING'}],
+ notes:[{to:1,m:'Nur Syafiqah applied to "SAMD project: web prototype team".',t},{to:1,m:'Daniel Wong applied to "SAMD project: web prototype team".',t},{to:1,m:'Your application to "Software Modelling team, OCC 2" was approved.',t},{to:3,m:'Aina Rahman applied to "Campus Hack 2027: need two developers".',t}],
+ next:100,uid:null}};
+let S,page='login',arg={},msg=null;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+S=load()||seed();
+const $=q=>document.querySelector(q),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const me=()=>S.users.find(u=>u.id===S.uid),user=i=>S.users.find(u=>u.id===i)||{},filled=r=>S.apps.filter(a=>a.req===r.id&&a.status==='APPROVED').length;
+const note=(to,m)=>S.notes.push({to,m,t:Date.now()}),go=(p,a={},m=null)=>{page=p;arg=a;msg=m;save();draw();scrollTo(0,0);try{const h={page:p,arg:a,uid:S.uid};history.state&&history.state.page===p?history.replaceState(h,''):history.pushState(h,'')}catch{}};
+const keep=()=>{const f=$('form[data-f=profile]');if(!f)return{};const d=new FormData(f);return{keep:{name:d.get('name'),degree:d.get('degree'),skills:d.getAll('skill'),slots:d.getAll('slot')}}};
+const ok=t=>['ok',t],er=t=>['err',t];
+const clean=c=>{c=(c||'').trim().toUpperCase().replace(/\s+/g,'');return /^[A-Z]{2,4}[0-9]{3,4}[A-Z]?$/.test(c)?c:null};
+const goodLink=l=>l.length<=255&&!l.includes(' ')&&(l.startsWith('https://chat.whatsapp.com/')||l.startsWith('https://t.me/'));
+const ask=(t,f)=>{$('#dlgt').textContent=t;$('#dlg').showModal();$('#yes').onclick=()=>{$('#dlg').close();f()}};$('#no').onclick=()=>$('#dlg').close();
+const btn=(t,a,id,c='')=>`<button type="button" class="${c}" data-a="${a}" data-id="${id}">${t}</button>`;
+const home=()=>me()?.role==='ADMIN'?'admin':'requests';
+const dl=()=>`<datalist id="courseList">${S.courses.map(c=>`<option value="${E(c)}">`).join('')}</datalist>`;
+const badge=r=>filled(r)>=r.need?'<b class="status full">FULL</b>':null;
+function rank(r){const m=me(),txt=r.skills.toLowerCase(),need=SK.filter(k=>txt.includes(k.toLowerCase())),out=[];
+ for(const o of S.users){if(o.id===m.id||o.role==='ADMIN'||S.apps.some(a=>a.req===r.id&&a.by===o.id&&a.status==='APPROVED'))continue;let s=0,w=[];
+  if(r.course&&r.course in o.courses){s+=3;w.push('takes '+r.course);if(r.occ&&o.courses[r.course]===r.occ){s+=2;w.push('same OCC '+r.occ)}}
+  const h=need.filter(k=>o.skills.includes(k));if(h.length){s+=2*h.length;w.push('has needed skills: '+h.join(', '))}
+  const l=o.slots.filter(x=>m.slots.includes(x)).length;if(l){s+=l;w.push(l+' free slot(s) shared with you')}
+  out.push({o,s,w:w.join('; ')||'No overlap yet',ap:S.apps.some(a=>a.req===r.id&&a.by===o.id&&a.status==='PENDING')})}
+ return out.sort((a,b)=>b.s-a.s)}
+const newest=(a,b)=>b.id>=100||a.id>=100?b.id-a.id:a.id-b.id;
+const V={
+login:()=>`<div class="auth"><h1>Log in</h1>${M()}<form class="card" data-f="login"><label for="email">Student email</label><input id="email" name="email" type="email" required><label for="pw">Password</label><input id="pw" name="pw" type="password" required><p></p><button class="p">Log in</button> <a data-go="register" href="#">Create an account</a></form><p class="muted">Sample accounts all use the password demo1234. You can also pick one in the dark bar above. Please use fake details only.</p></div>`,
+register:()=>`<div class="auth"><h1>Create your account</h1>${M()}<form class="card" data-f="register"><label for="name">Full name</label><input id="name" name="name" maxlength="100" required><label for="email">Student email</label><input id="email" name="email" type="email" maxlength="120" required><label for="pw">Password</label><input id="pw" name="pw" type="password" required><p></p><button class="p">Create your account</button> <a data-go="login" href="#">I have an account</a></form></div>`,
+requests:()=>{const f={type:'',course:'',skill:'',...arg},m=me(),sel=(n,l,o)=>`<div><label for="f-${n}">${l}</label><select id="f-${n}" name="${n}"><option value="">All</option>${o.map(x=>`<option${x===f[n]?' selected':''}>${E(x)}</option>`).join('')}</select></div>`;
+ const L=S.reqs.filter(r=>(!f.type||r.type===f.type)&&(!f.course||f.type==='Hackathon'||r.course===f.course)&&(!f.skill||r.skills.toLowerCase().includes(f.skill.toLowerCase()))).sort(newest);
+ return `<h1>Browse team requests</h1>${M()}<form data-f="filter" class="grid">${sel('type','Type',['Course','Hackathon'])}${f.type==='Hackathon'?'':sel('course','Course',S.courses)}${sel('skill','Skill needed',SK)}<div><label>&nbsp;</label><button class="p">Filter</button></div></form>${L.length?'':'<p class="card muted">No requests match. Clear a filter or post your own request.</p>'}`+L.map(r=>{const n=filled(r),mine=r.poster===m.id,a=S.apps.find(a=>a.req===r.id&&a.by===m.id),left=r.need-n;
+ return `<div class="card"><div class="row"><b>${E(r.title)}</b><span class="tag">${E([r.type,r.course,r.occ&&'OCC '+r.occ].filter(Boolean).join(' · '))}</span></div><p class="muted">${E(r.description)} Posted by ${mine?'you':E(user(r.poster).name)}. ${n} of ${r.need} spots filled.</p>${r.skills?`<p>Skills: ${E(r.skills)}</p>`:''}<div class="row"><span>${mine?'<span class="tag">Your post</span>':''}${r.occ&&m.courses[r.course]===r.occ?'<span class="tag">Matches your OCC</span>':''}${badge(r)||`<b class="status open">OPEN · ${left} spot${left===1?'':'s'} left</b>`}</span><span>${a?a.status+' '+(a.status==='PENDING'?btn('Withdraw','withdraw',r.id):''):!mine&&left>0?btn('Apply to join','apply',r.id,'p'):''}</span></div></div>`}).join('')},
+post:()=>{const h=arg.type==='Hackathon';return `<h1>Post a team request</h1>${M()}<form class="card" data-f="post"><label for="t">Title</label><input id="t" name="title" maxlength="150" required value="${E(arg.title)}"><div class="grid"><div><label for="type">Type</label><select id="type" name="type"><option>Course</option><option${h?' selected':''}>Hackathon</option></select></div>${h?'':`<div><label for="c">Course ID</label><input id="c" name="course" list="courseList" maxlength="10" placeholder="e.g. WIX2002" required value="${E(arg.course)}">${dl()}</div><div><label for="o">Occurrence (OCC) you are looking for</label><input id="o" name="occ" type="number" min="1" max="99" value="${E(arg.occ||1)}"></div>`}<div><label for="n">Members needed</label><input id="n" name="need" type="number" min="1" max="6" value="${E(arg.need||2)}"></div></div>${h?`<label>Skills needed</label>${SK.map(k=>`<label class="opt"><input type="checkbox" name="skill" value="${k}"${(arg.sk||[]).includes(k)?' checked':''}> ${k}</label>`).join('')}`:`<label for="st">Skills needed (write your own)</label><input id="st" name="skills" maxlength="255" placeholder="e.g. Java, report writing, good at slides" value="${E(arg.skills)}">`}<label for="d">Description</label><textarea id="d" name="description" rows="3">${E(arg.description)}</textarea><label for="l">Group chat link (optional, WhatsApp or Telegram)</label><input id="l" name="link" maxlength="255" placeholder="https://chat.whatsapp.com/... or https://t.me/..." value="${E(arg.link)}"><p></p><button class="p">Post request</button></form>`},
+my:()=>{const m=me(),mine=S.reqs.filter(r=>r.poster===m.id).reverse(),ap=S.apps.filter(a=>a.by===m.id).reverse();return `<h1>My teams</h1>${M()}<h2>Requests I posted</h2>${mine.length?'':'<p class="card muted">You have not posted a request yet.</p>'}${mine.map(r=>{const L=S.apps.filter(a=>a.req===r.id);return `<div class="card"><div class="row"><b>${E(r.title)}</b><span><span class="tag">${r.type}</span>${badge(r)||'<b class="status open">OPEN</b>'}<span class="muted">${filled(r)} of ${r.need} filled</span> ${btn('Delete','del',r.id,'d')}</span></div><form data-f="link" data-id="${r.id}" class="row"><input name="link" aria-label="Group link" maxlength="255" value="${E(r.link)}" placeholder="Group link: https://chat.whatsapp.com/... or https://t.me/..." style="max-width:420px"><button class="p">Save link</button></form>${L.length?'':'<p class="muted">No applications yet.</p>'}${L.map(a=>`<div class="row"><span>${E(user(a.by).name)} (${a.status})</span><span>${a.status==='PENDING'?btn('Approve','approve',a.id,'p')+' '+btn('Reject','reject',a.id,'d'):a.status==='APPROVED'?btn('Remove member','kick',a.id,'d'):''}</span></div>`).join('')}</div>`}).join('')}<h2>Requests I applied to</h2>${ap.length?'':'<p class="card muted">You have not applied to any request yet.</p>'}${ap.map(a=>{const r=S.reqs.find(r=>r.id===a.req);return `<div class="card row"><span>${E(r.title)}</span><span><b>${a.status}</b> ${a.status==='APPROVED'&&r.link?`<a class="tag" href="${E(r.link)}" target="_blank" rel="noopener noreferrer">Open group chat</a>`:''}</span></div>`}).join('')}`},
+mates:()=>{const L=S.reqs.filter(r=>r.poster===S.uid).reverse();return `<h1>Recommended teammates</h1><p class="muted">Choose one of your posts to see which students fit it best.</p>${L.length?'':'<p class="card muted">You have not posted a request yet. Post one to get recommendations.</p>'}${L.map(r=>`<a class="card row" data-go="mate" data-id="${r.id}" href="#" style="text-decoration:none;color:inherit"><span><b>${E(r.title)}</b><br><span class="muted">${E([r.type,r.course,r.occ&&'OCC '+r.occ].filter(Boolean).join(' · '))}</span></span><span class="muted">${filled(r)} of ${r.need} filled</span></a>`).join('')}`},
+mate:()=>{const r=S.reqs.find(r=>r.id===arg.id&&r.poster===S.uid);if(!r)return V.mates();return `<h1>${E(r.title)}</h1><p><a data-go="mates" href="#">← Back to my posts</a></p><p class="muted">Score = 3 for the same course, 2 more for the same OCC, 2 for each skill this post needs that the student has, 1 for each free slot shared with you.</p>${rank(r).map(x=>`<div class="card row"><div><b>${E(x.o.name)}</b> <span class="muted">${E(x.o.degree)}</span> ${x.ap?'<span class="tag">Applied</span>':''}<br><span class="muted">${E(x.w)}</span></div><span class="score">${x.s}</span></div>`).join('')}`},
+notifications:()=>{const L=S.notes.filter(n=>n.to===S.uid).reverse(),h=`<h1>Notifications</h1>${L.length?'':'<p class="card muted">Nothing new.</p>'}${L.map(n=>`<div class="card row ${n.read?'muted':''}"><span>${E(n.m)}</span> <small class="muted">${new Date(n.t).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')}`;L.forEach(n=>n.read=1);save();return h},
+profile:()=>{const m={...me(),...arg.keep},C=Object.keys(m.courses).sort();return `<h1>My profile</h1>${M()}<div class="card"><b>My courses</b><p class="muted">Enter each course ID you are taking now, with your OCC for that course. To change an OCC, add the same course ID again with the new OCC. Remove courses you have finished.</p>${C.length?'':'<p class="muted">No courses yet.</p>'}${C.map(c=>`<div class="row"><span>${E(c)} · OCC ${m.courses[c]}</span>${btn('Remove','dropc',c,'d')}</div>`).join('')}${C.length?btn('Remove all courses','clearc',0,'d'):''}<form data-f="addc" class="row"><input id="ac" name="course" aria-label="Course ID" list="courseList" maxlength="10" placeholder="e.g. WIA2006" required style="max-width:240px"><input id="ao" name="occ" aria-label="OCC" type="number" min="1" max="99" placeholder="OCC" required style="max-width:100px">${dl()}<button class="p">Add course</button></form></div><form class="card" data-f="profile"><div class="grid"><div><label for="pn">Name</label><input id="pn" name="name" maxlength="100" value="${E(m.name)}" required></div><div><label for="pd">Degree / programme taken</label><input id="pd" name="degree" maxlength="150" value="${E(m.degree)}" placeholder="e.g. Bachelor of Computer Science (Software Engineering)"></div></div><label>Skills</label>${SK.map(k=>`<label class="opt"><input type="checkbox" name="skill" value="${k}"${m.skills.includes(k)?' checked':''}> ${k}</label>`).join('')}<label>Free time slots</label><table><tr><th></th>${PARTS.map(p=>`<th>${p}</th>`).join('')}</tr>${DAYS.map(d=>`<tr><th>${d}</th>${PARTS.map(p=>`<td><input type="checkbox" name="slot" aria-label="${d} ${p}" value="${d}-${p}"${m.slots.includes(d+'-'+p)?' checked':''}></td>`).join('')}</tr>`).join('')}</table><p></p><button class="p">Save profile</button></form>`},
+admin:()=>`<h1>Administrator</h1>${M()}<h2>Team requests</h2>${S.reqs.length?'':'<p class="card muted">No requests.</p>'}${[...S.reqs].sort(newest).map(r=>`<div class="card row"><span><b>${E(r.title)}</b> <span class="muted">${r.type} by ${E(user(r.poster).name)}</span></span>${btn('Remove post','admreq',r.id,'d')}</div>`).join('')}<h2>Users</h2>${S.users.map(u=>`<div class="card row"><span><b>${E(u.name)}</b> <span class="muted">${E(u.email)} (${u.role})</span></span>${u.role==='ADMIN'?'':btn('Remove user','admuser',u.id,'d')}</div>`).join('')}`};
+const M=()=>msg?`<p class="card ${msg[0]}" role="status">${E(msg[1])}</p>`:'';
+const delReq=id=>{S.reqs=S.reqs.filter(r=>r.id!==id);S.apps=S.apps.filter(a=>a.req!==id)};
+const setUser=u=>{S.uid=u.id;go(home())};
+const A={
+withdraw:id=>{S.apps=S.apps.filter(a=>!(a.req===id&&a.by===S.uid&&a.status==='PENDING'));go('requests',arg)},
+apply:id=>{const r=S.reqs.find(r=>r.id===id);if(!r)return go('requests',{},er('This request is no longer open, so you cannot apply.'));if(r.poster===S.uid)return go('requests',arg,er('This is your own post, so you cannot apply to it.'));if(filled(r)>=r.need)return go('requests',arg,er('This team is already full.'));if(S.apps.some(a=>a.req===id&&a.by===S.uid))return go('requests',arg,er('You have already applied to this request.'));S.apps.push({id:S.next++,req:id,by:S.uid,status:'PENDING'});note(r.poster,`${me().name} applied to "${r.title}".`);go('requests',arg,ok('Application sent. The poster has been notified.'))},
+del:id=>ask('Delete this post?',()=>{const r=S.reqs.find(r=>r.id===id);S.apps.filter(a=>a.req===id).forEach(a=>note(a.by,`The request "${r.title}" was deleted by its owner.`));delReq(id);go('my',{},ok('Post deleted.'))}),
+approve:id=>{const a=S.apps.find(a=>a.id===id),r=S.reqs.find(r=>r.id===a.req);if(filled(r)>=r.need)return go('my',{},er('This team is already full, so you cannot approve more applicants.'));a.status='APPROVED';note(a.by,`Your application to "${r.title}" was approved.`);go('my')},
+reject:id=>{const a=S.apps.find(a=>a.id===id),r=S.reqs.find(r=>r.id===a.req);a.status='REJECTED';note(a.by,`Your application to "${r.title}" was rejected.`);go('my')},
+kick:id=>ask('Remove this member from the team?',()=>{const a=S.apps.find(a=>a.id===id),r=S.reqs.find(r=>r.id===a.req);S.apps=S.apps.filter(x=>x!==a);note(a.by,`You were removed from "${r.title}" by the poster.`);go('my',{},ok('Member removed.'))}),
+dropc:c=>{delete me().courses[c];go('profile',keep())},clearc:()=>ask('Remove all your courses? Use this at the start of a new semester.',()=>{me().courses={};go('profile',keep())}),
+admreq:id=>ask('Remove this post?',()=>{delReq(id);go('admin',{},ok('The post was removed.'))}),
+admuser:id=>ask('Remove this user and all their posts?',()=>{S.reqs.filter(r=>r.poster===id).forEach(r=>delReq(r.id));S.apps=S.apps.filter(a=>a.by!==id);S.notes=S.notes.filter(n=>n.to!==id);S.users=S.users.filter(u=>u.id!==id);go('admin',{},ok('The user was removed.'))}),
+as:id=>{const u=S.users.find(u=>u.id===id);if(u)setUser(u)},reset:()=>ask('Reset the demo to its sample data?',()=>{S=seed();go('login')})};
+const F={
+login:d=>{const u=S.users.find(u=>u.email===d.get('email').trim().toLowerCase()&&u.pw===d.get('pw'));u?setUser(u):go('login',{},er('Wrong email or password.'))},
+register:d=>{const e=d.get('email').trim().toLowerCase(),n=d.get('name').trim();if(!n)return go('register',{},er('Enter your name (up to 100 characters) and a valid email.'));if(d.get('pw').length<6)return go('register',{},er('Password must be at least 6 characters.'));if(S.users.some(u=>u.email===e))return go('register',{},er('This email is already registered.'));const u={id:S.next++,name:n,email:e,pw:d.get('pw'),degree:'',skills:[],slots:[],courses:{},role:'STUDENT'};S.users.push(u);S.uid=u.id;go('profile',{},ok('Your account has been created. Add your courses, skills and free time so others can find you.'))},
+filter:d=>go('requests',Object.fromEntries(d)),
+post:d=>{const v={...Object.fromEntries(d),sk:d.getAll('skill')},h=v.type==='Hackathon',bad=t=>go('post',v,er(t)),n=+v.need;v.title=v.title.trim();if(!v.title||!(n>=1&&n<=6))return bad('Enter a title (up to 150 characters) and 1 to 6 members needed.');const c=h?'':clean(v.course);if(c===null)return bad('That course ID looks wrong. Use letters then numbers, like WIA2006.');const l=(v.link||'').trim();if(l&&!goodLink(l))return bad('The link must start with https://chat.whatsapp.com/ or https://t.me/');if(c&&!S.courses.includes(c)){S.courses.push(c);S.courses.sort()}S.reqs.push({id:S.next++,poster:S.uid,title:v.title,type:v.type,course:c,occ:h?0:+v.occ||0,need:n,skills:h?d.getAll('skill').join(', '):(v.skills||'').trim(),description:(v.description||'').trim(),link:l});go('my')},
+link:(d,f)=>{const l=d.get('link').trim(),r=S.reqs.find(r=>r.id===+f.dataset.id);if(l&&!goodLink(l))return go('my',{},er('The link must start with https://chat.whatsapp.com/ or https://t.me/'));r.link=l;if(l)S.apps.filter(a=>a.req===r.id&&a.status==='APPROVED').forEach(a=>note(a.by,`The leader of "${r.title}" added a group chat link. Open My teams to join.`));go('my',{},ok('Group link saved.'))},
+addc:d=>{const c=clean(d.get('course')),o=+d.get('occ');if(!c)return go('profile',keep(),er('That course ID looks wrong. Use letters then numbers, like WIA2006.'));if(!(o>=1&&o<=99))return go('profile',keep(),er('OCC must be a number from 1 to 99.'));if(!S.courses.includes(c)){S.courses.push(c);S.courses.sort()}me().courses[c]=o;go('profile',keep())},
+profile:d=>{const m=me();if(!d.get('name').trim())return go('profile',keep(),er('Enter a name (up to 100 characters) and a degree of up to 150 characters.'));m.name=d.get('name').trim();m.degree=d.get('degree').trim();m.skills=d.getAll('skill');m.slots=d.getAll('slot');go('profile',{},ok('Profile saved.'))}};
+function draw(){const m=me();if(!m&&page!=='register')page='login';if(page==='admin'&&m?.role!=='ADMIN')page=home();
+ $('#demo').innerHTML='<span>Prototype demo. Try it as:</span>'+[[1,'Aina'],[2,'Daniel'],[3,'Syafiqah'],[6,'Admin']].filter(x=>S.users.some(u=>u.id===x[0])).map(([i,n])=>`<button type="button" data-a="as" data-id="${i}" aria-pressed="${S.uid===i}">${n}</button>`).join('')+'<button type="button" data-a="reset" data-id="0">Reset</button>';
+ const un=m?S.notes.filter(n=>n.to===m.id&&!n.read).length:0,main=V[page]();
+ $('#nav').innerHTML='<b>CampusCore TeamUp</b>'+(m?[['requests','Browse'],['post','Post request'],['my','My teams'],['mates','Teammates'],['notifications','Notifications'+(un?` (${un})`:'')],['profile','Profile'],...(m.role==='ADMIN'?[['admin','Admin']]:[]),['logout','Log out']].map(([p,t])=>`<a href="#" data-go="${p}"${p===page?' aria-current="page"':''}>${t}</a>`).join(''):'');
+ $('#main').innerHTML=main}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'),b=e.target.closest('[data-a]');if(g){e.preventDefault();if(g.dataset.go==='logout'){S.uid=null;go('login')}else go(g.dataset.go,g.dataset.id?{id:+g.dataset.id}:{})}else if(b){const i=b.dataset.id;A[b.dataset.a](/^\d+$/.test(i)?+i:i)}});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-f]');if(f){e.preventDefault();F[f.dataset.f](new FormData(f),f)}});
+document.addEventListener('change',e=>{if(e.target.id==='type'){arg=Object.fromEntries(new FormData(e.target.form));draw()}});
+addEventListener('popstate',e=>{const h=e.state;if(!h)return;if($('#dlg').open)$('#dlg').close();const same=h.uid===S.uid;page=same?h.page:me()?home():'login';arg=same?h.arg||{}:{};msg=null;draw()});
+page=me()?home():'login';draw();try{history.replaceState({page,arg,uid:S.uid},'')}catch{}
+}
+</script></body></html>
