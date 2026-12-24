@@ -69,3 +69,22 @@ button.d{border-color:var(--danger);color:var(--danger)}                        
   nav a{padding:.3rem 0}
   .grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 }
+
+/* ===== CLEARER SPACING BETWEEN BUTTONS, FIELDS AND ROWS ===== */
+.row{gap:.75rem 1rem}
+.card>.row+.row,.card>p+form.row,.card>form+form.row,.card>button+form.row{margin-top:.9rem}
+.card>.row+div.row{border-top:1px solid var(--line);padding-top:.9rem}
+.card>.row+button,.card>.row+form:not(.row){margin-top:.9rem}
+.row>span:last-child:not(:first-child){display:inline-flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.row>span:last-child>.tag,.row>span:last-child>.status{margin:0}
+.row>.tag:last-child{margin-right:0}
+form.row{justify-content:flex-start}
+form.inline{margin:0}
+.tag,.status{margin:.25rem .35rem .25rem 0}
+.opt{margin:.35rem 1.2rem .35rem 0}
+.auth form a{display:inline-block;margin:.4rem .6rem;white-space:nowrap}
+th,td{padding:.35rem .7rem;text-align:center}
+th:first-child{text-align:left;padding-left:0}
+b,p,span{overflow-wrap:anywhere}
+.row>*{min-width:0}
+.row>button,.row .tag,.status{white-space:nowrap}
